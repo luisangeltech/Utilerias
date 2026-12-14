@@ -1,4 +1,5 @@
 /*** Operadores de archivos ***/
+const path = require('path')
 const { crearNombreNomenclaturaArchivoEsp } = require('./crearNomenclatura_MaviEsp')
 const { eliminarArchivoVacio } = require('./eliminarArchivoVacio')
 const { eliminarArchivoVacioYCmpIncorrecto } = require('./eliminarCmpYArchivoVacio')
@@ -19,7 +20,7 @@ const regEx       = require('../RegEx/jsonRgx')
  * @expresion   extrae el texto de los Componentes Diferentes al Nombre del Archivo
  * @texto       contenido del archivo
  ***/
-const crearNomenclaturaYArchivoOAdd = (expresion, texto) => {
+const crearNomenclaturaYArchivoOAdd = (expresion, texto, outputDirectory) => {
     let txtCmpDiffNomArchivo = texto.match(expresion).join('\n') + '\n['
 
     if (regEx.Expresiones.nomExtCmp.test(txtCmpDiffNomArchivo)) {
@@ -34,10 +35,10 @@ const crearNomenclaturaYArchivoOAdd = (expresion, texto) => {
                                     arrNomExtCmpSinDuplx
                                 )
                                 
-        for (nomExtCmp in arrNomExtCmpSinDuplx) {
+        for (const [index, componentName] of arrNomExtCmpSinDuplx.entries()) {
 
             let txtFinal =  txtCmpDiffNomArchivo.match(
-                regEx.Crear.extraerCmpPorNom(arrNomExtCmpSinDuplx[ nomExtCmp ])
+                regEx.Crear.extraerCmpPorNom(componentName)
             ).join('\n')
 
             txtFinal = regEx.Agregar.addEspacioCmp(
@@ -47,7 +48,7 @@ const crearNomenclaturaYArchivoOAdd = (expresion, texto) => {
             )
 
             pcrArchivos.agregarArchivo(
-                'Testing\\' + nombresArchivos[nomExtCmp],
+                path.join(outputDirectory, nombresArchivos[index]),
                 '\n' + txtFinal
             )
         }
@@ -65,7 +66,10 @@ const crearNomenclaturaYArchivoOAdd = (expresion, texto) => {
  * @archivo ruta del archivo
  * @texto   contenido del archivo
  ***/
-exports.crearArchivoCmpAddCmpArchivo = (archivo, texto) => {
+exports.crearArchivoCmpAddCmpArchivo = (archivo, texto, options = {}) => {
+    const outputDirectory = path.resolve(
+        typeof options === 'string' ? options : options.outputDirectory || path.join(process.cwd(), 'Testing')
+    )
 
     eliminarArchivoVacio(texto, archivo)
 
@@ -79,7 +83,7 @@ exports.crearArchivoCmpAddCmpArchivo = (archivo, texto) => {
 
     if (rgxExtraerCmpDiffNomArchivo.test(texto)) {
 
-        crearNomenclaturaYArchivoOAdd(rgxExtraerCmpDiffNomArchivo, texto)
+        crearNomenclaturaYArchivoOAdd(rgxExtraerCmpDiffNomArchivo, texto, outputDirectory)
 
         textoBorrar = eliminarArchivoVacioYCmpIncorrecto(
             archivo, rgxExtraerCmpDiffNomArchivo, textoBorrar

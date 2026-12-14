@@ -1,20 +1,11 @@
 function objIsEmpty (obj) {
-
-    if (Object.entries(obj).length === 0) {
-
-        return true
-    } else {
-        return false
-    }
+    return obj !== null && typeof obj === 'object' && Object.keys(obj).length === 0
 }
 
 function deleteObjEmpty (obj) {
-
-    for (key in obj) {
-
-        if (objIsEmpty(obj[key])) {
-            delete obj[key]
-        }
+    if (!obj || typeof obj !== 'object') return obj
+    for (const [key, value] of Object.entries(obj)) {
+        if (objIsEmpty(value)) delete obj[key]
     }
 
     return obj

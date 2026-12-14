@@ -5,18 +5,9 @@
  * @objDenominador objeto que sobre-escribira las propiedades del objeto con las suyas
  ***/
 exports.unirOriginalSobrEscritura = (objDominador, objDenominador) => {
-    for (key in objDominador) {
-  
-        if (objDenominador[key] != undefined) {
-            let propiedadObj = Object.getOwnPropertyNames(objDenominador[key])
-            // console.log(propiedadObj)
-            for (key2 in propiedadObj) {
-                objDominador[key][ propiedadObj[key2] ] = objDenominador[key][ propiedadObj[key2] ]
-            }
-        }
-
-        delete objDenominador[key]
+    const result = { ...objDominador }
+    for (const [component, fields] of Object.entries(objDenominador || {})) {
+        result[component] = { ...(result[component] || {}), ...(fields || {}) }
     }
-
-  return  Object.assign(objDominador, objDenominador)
+    return result
 }

@@ -1,35 +1,16 @@
-/*** Operadores de cadena ***/
-let regEx = require('../RegEx/jsonRgx')
-
-/*** 
- * Función que detecta en campos consecutivos y se cumple la regla
- * Regla: si se encuentra un continua al final de campo y 
- * el campo siguiente comienza con continua unirlos
-***/
 exports.unificarCamposConsecutivos = campos => {
-    let arregloCampos = campos.split('\n')
-    let cadenaCamposContinuos = ''
+  if (typeof campos !== 'string') throw new TypeError('campos debe ser una cadena.')
+  const lines = campos.split(/\r?\n/)
+  const merged = []
 
-    for (key in arregloCampos) {
-        if (key == 0){
-
-            if (regEx.Expresiones.continuaFinal.test(arregloCampos[key])) {
-                cadenaCamposContinuos += arregloCampos[key].replace(regEx.Expresiones.continuaFinal, '')
-                
-            } else {
-                cadenaCamposContinuos = arregloCampos[key]
-            }
-        } else {
-
-            if (regEx.Expresiones.continuaFinal.test(arregloCampos[key-1])) {
-
-                if (regEx.Expresiones.continuaInicio.test(arregloCampos[key])) {
-
-                    cadenaCamposContinuos += arregloCampos[key].replace(regEx.Expresiones.campoIntlsYcontinua, '')
-                }
-            }
-        }
+  for (const line of lines) {
+    const previous = merged.at(-1)
+    if (previous && /<CONTINUA>\s*$/i.test(previous) && /^[^=]+=\s*<CONTINUA>/i.test(line)) {
+      merged[merged.length - 1] = previous.replace(/<CONTINUA>\s*$/i, '')
+        + line.replace(/^[^=]+=\s*<CONTINUA>/i, '')
+    } else {
+      merged.push(line)
     }
-
-    return cadenaCamposContinuos
+  }
+  return merged.join('\n')
 }

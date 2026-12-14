@@ -1,15 +1,7 @@
-const { validarParametrosVacios } = require('../Validaciones/validarParametrosVacios')
-
-const determinarStringOArreglo = (anonimo) => {
-		if (Array.isArray(anonimo) == true) {
-			return 'arreglo'
-		}
-		else if (typeof anonimo == 'string') {
-			return 'string'
-		} else {
-			console.log(`Los tipo ${typeof(anonimo)} no son validos`)
-			return 'otro'
-		}
+function determinarStringOArreglo(value) {
+  if (Array.isArray(value)) return 'arreglo'
+  if (typeof value === 'string') return 'string'
+  return 'otro'
 }
 
 module.exports.determinarStringOArreglo = determinarStringOArreglo

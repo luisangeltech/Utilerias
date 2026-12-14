@@ -1,0 +1,21 @@
+{
+  "name": "utilerias-intelisis",
+  "version": "2.0.0",
+  "description": "Biblioteca de utilidades para procesar componentes Intelisis, archivos y SQL.",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check-syntax.js",
+    "verify": "npm run check && npm test"
+  },
+  "author": "Luis Angel Peña",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "chardet": "^0.8.0",
+    "iconv-lite": "^0.5.2"
+  }
+}

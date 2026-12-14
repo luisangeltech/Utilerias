@@ -1,30 +1,29 @@
-const regEx = require('../RegEx/jsonRgx')
-
 /*** 
  * Módulo que elimina los duplicados de un objeto
  * @arreglo arreglo con objetos duplicados
  ***/
 const camposConsecutivosSinDuplicado = arreglo => {
-
-    let expresiones = eliminarDuplicado(arreglo.map(x => {
-        return  x.replace(/=.*/g, '')})).map(x => {
-        return new RegExp(`^${x}.*`, `m`)
-    })
-
-    let camposSinDuplicado = ''
-
-    for(expresion in expresiones) {
-
-        camposSinDuplicado += '\n' + arreglo.join('\n').match(expresiones[expresion])
+    if (!Array.isArray(arreglo) || arreglo.length === 0) return []
+    const fields = new Set()
+    const result = []
+    for (const line of arreglo) {
+        const field = String(line).split('=', 1)[0].replace(/\d{3}$/, '')
+        if (fields.has(field)) continue
+        fields.add(field)
+        result.push(line)
     }
-
-    return regEx.Borrar.clsSaltoLineaVacio(camposSinDuplicado).split('\n')
+    return result
 }
 
 const eliminarDuplicado = arreglo => {
-    let set =new Set( arreglo.map( JSON.stringify))
-    //console.log(set)
-    return Array.from(set).map( JSON.parse )
+    if (!Array.isArray(arreglo)) throw new TypeError('arreglo debe ser un arreglo.')
+    const serialized = new Set()
+    return arreglo.filter(value => {
+        const key = JSON.stringify(value)
+        if (serialized.has(key)) return false
+        serialized.add(key)
+        return true
+    })
 }
 
 module.exports.arregloSinDuplicado = eliminarDuplicado

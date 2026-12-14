@@ -1,30 +1,25 @@
 exports.decode = texto => {
+  if (typeof texto !== 'string') throw new TypeError('texto debe ser una cadena.')
 
-	let objeto = {}
+  const objeto = {}
+  let componenteActual = null
 
-	if (!/^\[.*?(?:\]$)/gm.test(texto)) return objeto
+  for (const linea of texto.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const encabezado = linea.match(/^\s*\[([^\]\r\n]+)\]\s*$/)
+    if (encabezado) {
+      componenteActual = encabezado[1].trim()
+      if (!Object.hasOwn(objeto, componenteActual)) objeto[componenteActual] = {}
+      continue
+    }
 
-	let componentes = texto.match(/^\[.*?\]((\r|\n)((?!\[.*?\]).*))+/gm)
+    if (!componenteActual || /^\s*(?:;|#|$)/.test(linea)) continue
+    const separador = linea.indexOf('=')
+    if (separador < 0) continue
 
-	componentes.forEach(componente => {
+    const campo = linea.slice(0, separador).trim()
+    if (!campo) continue
+    objeto[componenteActual][campo] = linea.slice(separador + 1).trim()
+  }
 
-		let componenteTitulo = componente.match(
-			/^\[.*?(?:\]$)/gm
-		).join().replace('[','').replace(']','')
-
-		if(/^(\w|\().*/gm.test(componente)) {
-			objeto[componenteTitulo] = {}
-			let lineas = componente.match(/^(\w|\().*/gm)
-			lineas.forEach(linea => {
-				let campo = linea.match(/^.*?=/gm)
-				campo = campo ? campo.join('').replace(/=$/gm,'').replace(/'/gm,"''") : 'NULL'
-				let valor = linea.match(/(?!\w)=.*/gm)
-				valor = valor ? valor.join('').replace(/^=/gm,'').replace(/'/gm,"''") : 'NULL'
-				if(objeto[componenteTitulo][campo] == undefined) {
-					objeto[componenteTitulo][campo] = valor.trim()
-				}
-			})
-		}
-	})
-	return objeto
+  return objeto
 }

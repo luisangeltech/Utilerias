@@ -47,26 +47,16 @@ function getMeltObjec (acceso, fileOriginal, fileDlg) {
 }
 
 
-const cmpInObj =  function (nameCmp, content) {
-
-    let obj = decode(
-        rgx.Borrar.clsComentariosIntls(
-            unirCamposConsecutivosComponente(
-                content
-            )
-        ).replace(/&/g, '') + '\n'
+const cmpInObj = function (nameCmp, content) {
+    if (typeof nameCmp !== 'string' || typeof content !== 'string') return undefined
+    const normalized = unirCamposConsecutivosComponente(
+        rgx.Borrar.clsComentariosIntls(content).replace(/&/g, '')
     )
-
-    let nameCmpRgx = new RegExp (`(?<=^\\[)(.*?${nameCmp}|${nameCmp})(?=\\])`,`gm`)
-
-    if (nameCmpRgx.test(content)) {
-        
-        let fullNameCmp = content.match(nameCmpRgx)
-
-        if (fullNameCmp.length =! 0) {
-            return obj[fullNameCmp.join('')]
-        }
-    }
+    const components = decode(`${normalized}\n[\n`)
+    const matchedName = Object.keys(components).find(name =>
+        name.toLocaleLowerCase().includes(nameCmp.toLocaleLowerCase())
+    )
+    return matchedName ? components[matchedName] : undefined
 }
 
 function multiCmpInObjEsp (cmps, pathOriginal, pathDlg) {

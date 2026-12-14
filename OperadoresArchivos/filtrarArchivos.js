@@ -4,44 +4,42 @@ const fs = require('fs')
  * Función para filtrar los archivos
  * @archivos Arreglo contenedor de las rutas de los archivos
  ***/
-const filtrarExtension = archivos => {
-    return archivos.filter(archivo => /\.sql|\.vis|\.frm|\.esp|\.tbl|\.rep|\.dlg$/i.test(archivo))
+const DEFAULT_EXTENSIONS = ['.sql', '.vis', '.frm', '.esp', '.tbl', '.rep', '.dlg']
+
+function normalizeExtensions(extensions) {
+  if (extensions === undefined || extensions === null || extensions === '') return null
+  const list = Array.isArray(extensions) ? extensions : [extensions]
+  if (!list.every(extension => typeof extension === 'string')) {
+    throw new TypeError('Las extensiones deben ser cadenas o un arreglo de cadenas.')
+  }
+  return list.map(extension => {
+    const normalized = extension.startsWith('.') ? extension : `.${extension}`
+    return normalized.toLowerCase()
+  })
 }
+
+function filterByExtension(files, extensions) {
+  const normalized = normalizeExtensions(extensions)
+  if (normalized === null) return [...files]
+  return files.filter(file => normalized.includes(path.extname(file).toLowerCase()))
+}
+
+const filtrarExtension = archivos => filterByExtension(archivos, DEFAULT_EXTENSIONS)
 
 /*** 
  * Función para filtrar los archivos
  * @archivos Arreglo contenedor de las rutas de los archivos
  ***/
-const filtrarExtensionManual = (archivos, extenciones) => { 
-    if(extenciones != undefined || extenciones != null || extenciones != '') {
+const filtrarExtensionManual = (archivos, extenciones) => filterByExtension(archivos, extenciones)
 
-		if (Array.isArray(extenciones)) {
-			return archivos.filter(archivo => extenciones.indexOf(path.extname(archivo)) > -1)
-		}
-		else if (typeof extenciones == 'string') {
-			return archivos.filter(archivo => new RegExp(`${extenciones.replace('.','\\.')}`, ``).test(archivo))
-		} else {
-			console.log('Ingresa un arreglo o una cadena \'.extension\'')
-		}
-	} else {
-		return archivos
-	}
-}
-
-const filtrarExtensionManualIsFile = (archivos, extenciones) => { 
-    if(extenciones != undefined || extenciones != null || extenciones != '') {
-
-		if (Array.isArray(extenciones)) {
-			return archivos.filter(archivo => extenciones.indexOf(path.extname(archivo)) > -1 && fs.statSync(archivo).isFile())
-		}
-		else if (typeof extenciones == 'string') {
-			return archivos.filter(archivo => new RegExp(`${extenciones.replace(/\./,'\\.')}`, ``).test(archivo) && fs.statSync(archivo).isFile())
-		} else {
-			console.log('Ingresa un arreglo o una cadena \'.extension\'')
-		}
-	} else {
-		return archivos
-	}
+const filtrarExtensionManualIsFile = (archivos, extenciones) => {
+  return filterByExtension(archivos, extenciones).filter(archivo => {
+    try {
+      return fs.statSync(archivo).isFile()
+    } catch {
+      return false
+    }
+  })
 }
 
 module.exports.filtrarExtensionManual = filtrarExtensionManual

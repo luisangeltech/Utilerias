@@ -6,8 +6,8 @@ const readdir = promisify(fs.readdir)
 const { filtrarExtensionManualIsFile } = require('./filtrarArchivos')
 
 async function leerCarpetaFiltrada (rutaCarpeta, extension) {
-    const archivos = await readdir(rutaCarpeta)
-    const resultado = archivos.map(archivo => resolve(rutaCarpeta, archivo))
+    const archivos = await readdir(rutaCarpeta, { withFileTypes: true })
+    const resultado = archivos.filter(archivo => archivo.isFile()).map(archivo => resolve(rutaCarpeta, archivo.name))
     const archivosFiltrados = await Promise.all(filtrarExtensionManualIsFile(resultado, extension))
     return archivosFiltrados.reduce((a, f) => a.concat(f), [])
 }

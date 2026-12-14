@@ -14,81 +14,53 @@ function applyRules (obj, field) {
 }
 
 function getObjIntlsCmp (cutObj, cmp, field) {
-
-    switch (field) {
-        case 'FormaPrevia': {
-            assingObject(cutObj, cmp, field, 'frm')
-            break
-        }
-        case 'AyudaForma': {
-            assingObject(cutObj, cmp, field, 'frm')
-            break
-        }
-        case 'AyudaVista': {
-            assingObject(cutObj, cmp, field, 'vis')
-            break
-        }
-    }
+    if (!cutObj?.[cmp]) return cutObj
+    const target = { FormaPrevia: 'frm', AyudaForma: 'frm', AyudaVista: 'vis' }[field]
+    if (target) assingObject(cutObj, cmp, field, target)
+    return cutObj
    
 }
 
 function assingObject (cutObj, cmp, field, name) {
-
-    let obj = {}
-
-    if (typeof(cutObj[cmp][field]) == 'string'){
-        if  (cutObj[cmp][field]) {
-            obj['objIntls'] = {[name]: cutObj[cmp][field]}
-            cutObj[cmp][field] = obj
-        }
+    const value = cutObj?.[cmp]?.[field]
+    if (typeof value === 'string' && value) {
+        cutObj[cmp][field] = { objIntls: { [name]: value } }
     }
 }
 
 function getObjInClaveAccion (getObj, cmp, field) {
-
-    let objReturn = {}
-
-    obj = JSON.parse( JSON.stringify( getObj[cmp] ) )
+    const component = getObj?.[cmp]
+    if (!component) return undefined
 
     switch (field) {
         case 'TipoAccion': {
 
-            if (/Reporte/gi.test(obj[field])) {
-                obj[field] = obj[field].replace(/(?<=Reporte).*/gi, '')
+            let type = component[field]
+            if (typeof type === 'string' && /Reporte/i.test(type)) {
+                type = type.replace(/(?<=Reporte).*/i, '')
             }
 
-            switch (obj[field]) {
+            switch (type) {
                 case 'Formas': {
-                    objReturn['objIntls'] = { frm: obj['ClaveAccion'] }
-                    return objReturn
+                    return { objIntls: { frm: component.ClaveAccion } }
                 }
                 case 'Reporte': {
-                    objReturn['objIntls'] = { rep: obj['ClaveAccion'] }
-                    return objReturn
+                    return { objIntls: { rep: component.ClaveAccion } }
                 }
                 case 'Dialogos': {
-                    objReturn['objIntls'] = { dlg: obj['ClaveAccion'] }
-                    return objReturn
+                    return { objIntls: { dlg: component.ClaveAccion } }
                 }
                 default: {
-                    return obj[field]
+                    return type
                 }
             }
         }
-        case 'FormaPrevia': {
-            if (typeof(getObj[cmp][field]) == 'string'){
-                return objReturn['frm'] = [cmp][field]
-            }
-        }
-        case 'AyudaForma': {
-            if (typeof(getObj[cmp][field]) == 'string'){
-                return objReturn['frm'] = [cmp][field]
-            }
-        }
+        case 'FormaPrevia':
+        case 'AyudaForma':
         case 'AyudaVista': {
-            if (typeof(getObj[cmp][field]) == 'string'){
-                return objReturn['vis'] = [cmp][field]
-            }
+            const value = component[field]
+            const target = field === 'AyudaVista' ? 'vis' : 'frm'
+            return typeof value === 'string' && value ? { [target]: value } : undefined
         }
     }
 }
@@ -176,94 +148,7 @@ function getVista (text) {
 }
 
 function verifiReturn (frm, rep, tbl, vis) {
-
-    if (dlg && frm && rep && tbl && vis) {
-        return {
-            frm: frm,
-            rep: rep,
-            vis: vis,
-            tbl: tbl
-        }
-    } else if (frm && rep && tbl && vis) {
-        return {
-            frm: frm,
-            rep: rep,
-            vis: vis,
-            tbl: tbl
-        }
-    } else if (frm && rep && vis) {
-        return {
-            frm: frm,
-            rep: rep,
-            vis: vis
-        }
-    } else if (frm && rep && tbl) {
-        return {
-            frm: frm,
-            rep: rep,
-            tbl: tbl
-        }
-    } else if (frm && tbl && vis) {
-        return {
-            frm: frm,
-            vis: vis,
-            tbl: tbl
-        }
-    } else if (rep && tbl && vis) {
-        return {
-            frm: frm,
-            vis: vis,
-            tbl: tbl
-        }
-    } else if (frm && rep) {
-        return {
-            frm: frm,
-            vis: vis
-        }
-    } else if (frm && tbl) {
-        return {
-            frm: frm,
-            vis: vis
-        }
-    } else if (frm && vis) {
-        return {
-            frm: frm,
-            vis: vis
-        }
-    }else if (rep && tbl) {
-        return {
-            frm: frm,
-            vis: vis
-        }
-    }else if (rep && vis) {
-        return {
-            frm: frm,
-            vis: vis
-        }
-    }else if (tbl && vis) {
-        return {
-            frm: frm,
-            vis: vis
-        }
-    } else if (rep) {
-        return {
-            rep: rep
-        }
-    } else if (frm) {
-        return {
-            frm: frm
-        }
-    } else if (frm) {
-        return {
-            vis: vis
-        }
-    } else if (tbl) {
-        return {
-            tbl: tbl
-        }
-    } else {
-        return false
-    }
+    return verify({ frm, rep, tbl, vis })
 }
 
 function getObjsIntls(text) {
@@ -276,10 +161,8 @@ function getObjsIntls(text) {
     let vis = getVista(text)
     let variables = gerVar(text)
 
-    if (JSON.stringify(verify({dlg, frm, plugin, rep, tbl, variables, vis})) != '{}'){
-        //console.log(verify({dlg, frm, plugin, rep, tbl, variables, vis}))
-        return verify({dlg, frm, plugin, rep, tbl, variables, vis})
-    }
+    const result = verify({ dlg, frm, plugin, rep, tbl, variables, vis })
+    return Object.keys(result).length ? result : undefined
 }
 
  module.exports.getObjsIntls = getObjsIntls

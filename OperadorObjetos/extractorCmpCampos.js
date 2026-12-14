@@ -31,20 +31,13 @@ const extraerMonoComponentesCampos = (arregloCamposBusqueda, arregloNomCmps, tex
 
     let objComponentesCampos = {}
 
-    for(nomComponente in arregloNomCmps) {
-
-        let contenidoObjs = crearObjCamposCmp(
+    for (const nomComponente of arregloNomCmps) {
+        const contenidoObjs = crearObjCamposCmp(
             arregloCamposBusqueda,
-            arregloNomCmps[nomComponente],
+            nomComponente,
             texto
         )
-
-        for (contenido in contenidoObjs) {
-            if (contenidoObjs != false) {
-                objComponentesCampos[arregloNomCmps[nomComponente]
-                                    ] = contenidoObjs[contenido]
-            }
-        }
+        if (contenidoObjs && contenidoObjs[0]) objComponentesCampos[nomComponente] = contenidoObjs[0]
     }
     return objComponentesCampos
 }

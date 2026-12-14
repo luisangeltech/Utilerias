@@ -2,18 +2,12 @@ const { applyRules } = require('../Reglas/applyRules')
 const { deleteObjEmpty } = require('../OperadorObjetos/deleteEmptyObj')
 
 function getContentsAllFields (field, obj) {
-    let objReturn = obj
+    if (!obj || typeof obj !== 'object') return ''
     let content = ''
 
-    for (key in objReturn) {
-
-        if ( objReturn[key][field] ) {
-
-            let objSend = objReturn[key]
-
-            if ( applyRules(field, objSend) ) {
-                content += objReturn[key][field] + '\n'
-            }
+    for (const component of Object.values(obj)) {
+        if (component?.[field] && applyRules(field, component)) {
+            content += `${component[field]}\n`
         }
     }
 
@@ -23,15 +17,17 @@ function getContentsAllFields (field, obj) {
 }
 
 function getFields (fields, obj) {
+    if (!obj || typeof obj !== 'object') return {}
+    const allowedFields = new Set(fields || [])
     //Aplicar las reglas para mandar los cambios que si aplican
-    for (key in obj) {
-
-        for (key2 in obj[key]) {
-            // console.log(key2)
-            if (fields.length != 0){
-                if (!new RegExp(`^\\b(${fields.join('|')})\\b`, `m`).test(key2)) {
-                    delete obj[key][key2]
-                }
+    for (const [componentName, component] of Object.entries(obj)) {
+        if (!component || typeof component !== 'object') {
+            delete obj[componentName]
+            continue
+        }
+        if (allowedFields.size) {
+            for (const fieldName of Object.keys(component)) {
+                if (!allowedFields.has(fieldName)) delete component[fieldName]
             }
         }
     }

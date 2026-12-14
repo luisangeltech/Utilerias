@@ -1,4 +1,9 @@
 const fs = require('fs')
+const path = require('path')
+
+function ensureParentDirectory(filePath) {
+    fs.mkdirSync(path.dirname(path.resolve(filePath)), { recursive: true })
+}
 
 /*** 
  * Crea un archivo en caso de que no exista
@@ -6,11 +11,13 @@ const fs = require('fs')
  * del contenido original del archivo existente
  * ***/
 exports.agregarArchivo = (archivo, texto) => {
+    ensureParentDirectory(archivo)
     fs.appendFileSync(archivo, texto, {flag:'as'})
 }
 
 /*** Crea un arhivo de forma sincrona ***/
 exports.crearArchivo = (archivo, texto) => {
+    ensureParentDirectory(archivo)
     fs.writeFileSync(archivo, texto)
 }
 

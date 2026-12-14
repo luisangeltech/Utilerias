@@ -1,27 +1,7 @@
-const regex = require('../RegEx/jsonRgx')
-
-/** Aun falta determinar su uso ***/
 exports.extraerComponentes = contenidoArchivo => {
-    contenidoArchivo = contenidoArchivo + '\n['
+  if (typeof contenidoArchivo !== 'string') {
+    throw new TypeError('contenidoArchivo debe ser una cadena.')
+  }
 
-    let acciones = contenidoArchivo.match(regex.expresiones.componentesIntls)
-    for (key in acciones) {
-        let nombreAccion = acciones[key].match(regex.expresiones.nomAccion)
-
-        if (nombreAccion != null) {
-            appendArchivo(
-                carpeta + '3.-ObjetosEncontrados.txt', 
-                '\t\t' + nombreAccion + ':'
-            )
-        }
-        
-        if (acciones[key] != null) {
-            let textoFinal = extraerObjetosCampo(texto, tipoCampo)
-            if(textoFinal != null && textoFinal != undefined) {
-                fq.crearArchivoPrueba(archivo,
-                    regex.jsonReplace.clsSaltoLineaVacio(textoFinal)
-                )
-            }
-        }
-    }
+  return Array.from(contenidoArchivo.matchAll(/^\[([^\]\r\n]+)\]\s*$/gm), match => match[1].trim())
 }

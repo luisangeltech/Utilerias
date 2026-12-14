@@ -100,9 +100,8 @@ function getObjsSQL (text) {
 
     let tb = getTablesSQL(clauseSQL)
 
-    if (verify( { fn, sp, tb } )) {
-        return verify({fn, sp, tb})
-    }
+    const result = verify({ fn, sp, tb })
+    return Object.keys(result).length ? result : undefined
 }
 
 module.exports.getObjsSQL = getObjsSQL

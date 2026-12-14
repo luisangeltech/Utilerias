@@ -7,7 +7,9 @@ const fs = require('fs')
  ***/
 exports.eliminarArchivoVacio = (texto, archivo) => {
     if(!/\w+/g.test(texto)) {
+        if (!fs.existsSync(archivo)) return false
         fs.unlinkSync(archivo)
-        return
+        return true
     }
+    return false
 }

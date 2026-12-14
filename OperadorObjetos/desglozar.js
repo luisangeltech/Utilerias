@@ -205,9 +205,9 @@ function cargarObjeto (cutObj) {
 
     opObj.deleteObjEmpty(cutObj)
 
-    for (key2 in cutObj) {
+    for (const key2 of Object.keys(cutObj)) {
 
-        for (key3 in cutObj[key2]) {
+        for (const key3 of Object.keys(cutObj[key2] || {})) {
 
             if (cutObj[key2][key3]['objSQL']) {
                 if (cutObj[key2][key3]['objSQL']['sp']) {
@@ -295,13 +295,13 @@ function desglozar (obj, name) {
 
     cntnt.getFields(arregloCampos, cutObj)
     //console.log(cntnt.getFields(arregloCampos, cutObj))
-    for (keyCmp in cutObj) {
+    for (const keyCmp of Object.keys(cutObj)) {
 
         let cmp = keyCmp
   
         let objs = {}
 
-        for (keyField in cutObj[cmp]) {
+        for (const keyField of Object.keys(cutObj[cmp] || {})) {
 
             let field = keyField
 
@@ -340,12 +340,12 @@ function desglozar (obj, name) {
 
 function recorrerDetalle (obj) {
 /*** Recorrer el detalle ***/
-    for (path in obj) {
+    for (const path of Object.keys(obj || {})) {
         // console.log(obj[path])
-        for (cmp in obj[path]['Detalle']) {
+        for (const cmp of Object.keys(obj[path]?.Detalle || {})) {
             // console.log(obj[path]['Detalle'][cmp])
             // console.log('[' + cmp + ']')
-            for (field in obj[path]['Detalle'][cmp]) {
+            for (const field of Object.keys(obj[path].Detalle[cmp] || {})) {
                 // console.log(obj[path]['Detalle'][cmp][field])
                 if (obj[path]['Detalle'][cmp][field]['objIntls']) {
                     // console.log(field + '= ',

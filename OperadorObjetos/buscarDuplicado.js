@@ -3,21 +3,9 @@
  * @arreglo contiene valores que probablemente sean duplicados
  ***/
 exports.buscarDuplicado = arreglo => {
-    var object = {}
-    var result = []
-
-    arreglo.forEach(item => {
-        if(!object[item])
-            object[item] = 0
-        object[item] += 1
-    })
-
-    for (var prop in object) {
-        if(object[prop] > 1) {
-            result.push(prop)
-        }
-    }
-
-    return result
+    if (!Array.isArray(arreglo)) throw new TypeError('arreglo debe ser un arreglo.')
+    const counts = new Map()
+    for (const item of arreglo) counts.set(item, (counts.get(item) || 0) + 1)
+    return [...counts].filter(([, count]) => count > 1).map(([item]) => item)
 }
 

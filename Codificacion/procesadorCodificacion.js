@@ -10,8 +10,8 @@ const iconvlite = require('iconv-lite')
  * @archivo variable que alamacena la ruta del archivo
  * @codificacionFinal Codificación deseada
  ***/
-exports.recodificarArchivo = (archivo, codificacionFinal) => {
-    return iconvlite.decode(fs.readFileSync(archivo), codificacionFinal)
+exports.recodificarArchivo = (archivo, codificacionFinal = 'utf8') => {
+    return iconvlite.decode(fs.readFileSync(archivo), codificacionFinal || 'utf8')
 }
 
 /***
@@ -19,5 +19,5 @@ exports.recodificarArchivo = (archivo, codificacionFinal) => {
  * @archivo variable que alamacena la ruta del archivo
  ***/
 exports.detectarCodificacion = archivo => {
-    return chardet.detectFileSync(archivo)
+    return chardet.detectFileSync(archivo) || 'utf8'
 }

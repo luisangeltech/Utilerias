@@ -1,66 +1,40 @@
-/*** Operadores de cadena ***/
-const { extraerOrdenarCampos } = require('./ordenarCampos')
-const { remplazarContenidoUnido } = require('./remplazarContenido')
-const regEx = require('../RegEx/jsonRgx')
-const { unificarCamposConsecutivos } = require('./unirConsecutivos')
+exports.unirCamposConsecutivosComponente = contenidoArchivo => {
+  if (typeof contenidoArchivo !== 'string') {
+    throw new TypeError('contenidoArchivo debe ser una cadena.')
+  }
 
-/***
- * Une los campos consecutivos de un componente Intelisis
- * @componente Componente Intelisis con campos consecutivos
-***/
-const ordenarUnirCampos = componente => {
-    let camposOrdenados = extraerOrdenarCampos(componente)
-    let camposUnificados = []
+  const newline = contenidoArchivo.includes('\r\n') ? '\r\n' : '\n'
+  const lines = contenidoArchivo.split(/\r?\n/)
+  const fieldsBySection = new Map()
+  const result = []
 
-    for (contenido in camposOrdenados.contenidoOrdenado){
-        camposUnificados.push(unificarCamposConsecutivos(
-            camposOrdenados.contenidoOrdenado[contenido])
-        )
+  for (const line of lines) {
+    if (/^\s*\[[^\]]+\]/.test(line)) fieldsBySection.clear()
+    const field = line.match(/^(\s*)([^=\r\n]+?)(\d{3})?=(.*)$/)
+
+    if (!field) {
+      result.push(line)
+      continue
     }
 
-    for (campoD in camposOrdenados.campoConDigito) {
-
-        componente = componente.replace(
-            camposOrdenados.campoConDigito[campoD], ''
-        )
+    const [, prefix, rawFieldName, sequence = '', value] = field
+    const fieldName = rawFieldName.trim()
+    if (sequence) {
+      const baseIndex = fieldsBySection.get(fieldName)
+      const baseLine = baseIndex === undefined ? undefined : result[baseIndex]
+      const baseField = baseLine?.match(/^(\s*[^=]+?=)(.*)$/)
+      if (baseField && /<CONTINUA>\s*$/i.test(baseField[2]) && /^\s*<CONTINUA>/i.test(value)) {
+        result[baseIndex] = `${baseField[1]}${baseField[2].replace(/<CONTINUA>\s*$/i, '')}`
+          + value.replace(/^\s*<CONTINUA>/i, '')
+        continue
+      }
+      result.push(line)
+      continue
     }
 
-    for (campoS in camposOrdenados.campoSinDigito) {
+    fieldsBySection.set(fieldName, result.length)
+    result.push(`${prefix}${fieldName}=${value}`)
+  }
 
-        for (campoU in camposUnificados) {
-            if (campoS == campoU) {
-                componente = componente.replace(
-                    camposOrdenados.campoSinDigito[campoS], camposUnificados[campoU]
-                )
-            }
-        }
-    }
-
-    return componente
-}
-
-exports.unirCamposConsecutivosComponente = (contenidoArchivo) => {
-    let contenidoModificado = contenidoArchivo
-    contenidoModificado = regEx.Borrar.clsComentariosIntls(contenidoModificado)
-
-    let componentesArchivo = contenidoModificado.match(
-        regEx.Expresiones.componentesIntls
-    )
-
-    for (componente in componentesArchivo) {
-        if (regEx.Expresiones.campoConsecutivoIntls.test(componentesArchivo[componente])) {
-            contenidoArchivo = remplazarContenidoUnido(contenidoArchivo,
-                componentesArchivo[componente],
-                ordenarUnirCampos(
-                    componentesArchivo[componente]
-                )
-            )
-        }
-    }
-
-    contenidoArchivo = regEx.Borrar.clsIniCorcheteLineaVacia(contenidoArchivo)
-    contenidoArchivo = regEx.Borrar.clsSaltoLineaVacio(contenidoArchivo)
-    contenidoArchivo = regEx.Agregar.addEspacioCmp(contenidoArchivo)
-
-    return contenidoArchivo
+  return result.join(newline)
 }

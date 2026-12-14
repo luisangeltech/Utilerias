@@ -1,13 +1,5 @@
 function applyRuleExpresion(obj) {
-
-    if (obj['TipoAccion']) {
-
-        obj['TipoAccion'] == 'Expresion'
-
-        return true
-    } else {
-        false
-    }
+    return obj?.TipoAccion === 'Expresion'
 }
 
 function applyRules (field, obj) {
@@ -15,9 +7,7 @@ function applyRules (field, obj) {
         case 'Expresion': {
             return applyRuleExpresion(obj)
         }
-        default: {
-            return true
-        }
+        default: return true
     }
 }
 

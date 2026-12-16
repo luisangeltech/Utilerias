@@ -2,6 +2,13 @@
 
 Biblioteca CommonJS de funciones para procesar componentes Intelisis, texto, codificación, archivos y referencias SQL. Este repositorio conserva su historial original y añade una API de entrada, dependencias reproducibles, documentación y pruebas automatizadas.
 
+## Tecnologías relevantes
+
+- **Node.js `>=18`** (CommonJS) y runner nativo **`node --test`**
+- **JavaScript** y **SQL / Componentes Intelisis**
+- **iconv-lite `^0.5.2`** y **chardet `^0.8.0`** (detección, lectura y conversión de codificaciones)
+- **Expresiones regulares** y utilidades de manipulación de objetos, cadenas y lotes de archivos
+
 ## Requisitos
 
 - Node.js 18 o posterior.
